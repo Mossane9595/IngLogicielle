@@ -2,23 +2,24 @@
 $(document).ready(function() {
     // Gestion des clics sur les liens de catégorie
     $('nav ul li a').on('click', function(e) {
-        e.preventDefault(); // Empêche le rechargement
+        e.preventDefault();
 
-        var url = $(this).attr('href'); // ex: ?categorie=1
+        var url = $(this).attr('href');
         var categorieId = url.split('=')[1] || 0;
 
-        // Mettre à jour la classe active
         $('nav ul li a').removeClass('active');
         $(this).addClass('active');
 
-        // Requête AJAX pour récupérer les articles
+        // Requête AJAX vers index.php avec ajax=1
         $.ajax({
-            url: 'get_articles.php',
+            url: 'index.php',          // Le point d'entrée unique
             type: 'GET',
-            data: { categorie: categorieId },
+            data: {
+                categorie: categorieId,
+                ajax: 1                // Indique qu'on veut uniquement le contenu des articles
+            },
             success: function(data) {
                 $('#articles-container').html(data);
-                // Mettre à jour l'URL (sans recharger)
                 history.pushState(null, '', '?categorie=' + categorieId);
             },
             error: function() {
@@ -27,18 +28,19 @@ $(document).ready(function() {
         });
     });
 
-    // Gérer le retour arrière du navigateur (popstate)
+    // Gestion du retour arrière
     $(window).on('popstate', function() {
         var params = new URLSearchParams(window.location.search);
         var cat = params.get('categorie') || 0;
-        // Recharger les articles via AJAX
         $.ajax({
-            url: 'get_articles.php',
+            url: 'index.php',
             type: 'GET',
-            data: { categorie: cat },
+            data: {
+                categorie: cat,
+                ajax: 1
+            },
             success: function(data) {
                 $('#articles-container').html(data);
-                // Mettre à jour la classe active
                 $('nav ul li a').removeClass('active');
                 $('nav ul li a[href="?categorie=' + cat + '"]').addClass('active');
             }
